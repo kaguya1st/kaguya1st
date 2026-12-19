@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lari di Candi — Tangkap Artefaknya!</title>
+<meta name="description" content="Main Lari di Candi gratis di browser: lompat melewati reruntuhan candi, tangkap keris dan artefak emas, dan hindari batu.">
+<link rel="canonical" href="https://kaguya1st.github.io/kaguya1st/games/lari-candi">
+<meta property="og:title" content="Lari di Candi — Tangkap Artefaknya!">
+<meta property="og:description" content="Main Lari di Candi gratis di browser: lompat melewati reruntuhan candi, tangkap keris dan artefak emas, dan hindari batu.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kaguya1st.github.io/kaguya1st/games/lari-candi">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#1a1033;font-family:system-ui,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100dvh;overflow:hidden}
+h1{font-size:20px;padding:10px 8px 2px;text-align:center;color:#ffd54f}
+p{font-size:13px;opacity:.85;padding-bottom:8px;text-align:center}
+#wrap{position:relative;width:min(96vw,480px)}
+canvas{width:100%;display:block;border-radius:14px;box-shadow:0 8px 30px #0009;touch-action:none}
+#hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;font-weight:800;font-size:18px;text-shadow:0 2px 4px #000}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0007;border-radius:14px;text-align:center;padding:16px}
+#msg h2{color:#ffd54f;font-size:26px}
+button{background:#ff8f00;color:#fff;border:0;border-radius:999px;padding:13px 30px;font-size:18px;font-weight:800;cursor:pointer}
+button:active{transform:scale(.96)}
+</style></head><body>
+<h1>🏃 Lari di Candi</h1><p>Ketuk / spasi = lompat • Ketuk 2x = lompat ganda • Tangkap artefak emas, hindari batu!</p>
+<div id="wrap"><canvas id="c" width="480" height="640"></canvas>
+<div id="hud"><span id="score">⭐ 0</span><span id="best">🏆 0</span></div>
+<div id="msg"><h2 id="mt">Siap Lari?</h2><div id="ms">Bantu penjelajah melewati reruntuhan candi.<br>Ambil keris &amp; artefak emas sebanyak-banyaknya!</div><button id="btn">▶ MULAI</button></div>
+</div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const W=480,H=640,GY=540;
+let state='menu',score=0,best=+(localStorage.getItem('candiBest')||0),frame=0,speed=5;
+let p,obs=[],arts=[],parts=[];
+document.getElementById('best').textContent='🏆 '+best;
+function reset(){p={x:80,y:GY-54,w:36,h:54,vy:0,jumps:0,run:0};obs=[];arts=[];parts=[];score=0;speed=5;frame=0;upd()}
+function upd(){document.getElementById('score').textContent='⭐ '+score;document.getElementById('best').textContent='🏆 '+best}
+function jump(){if(state!=='play')return;if(p.jumps<2){p.vy=p.jumps?-12.5:-15;p.jumps++;burst(p.x+18,p.y+p.h,6,'#d7ccc8')}}
+function burst(bx,by,n,col){for(let i=0;i<n;i++)parts.push({x:bx,y:by,vx:(Math.random()-.5)*5,vy:-Math.random()*4,l:26,col})}
+function spawn(){
+ if(frame%95===0)obs.push({x:W+30,w:34+Math.random()*22,h:38+Math.random()*34});
+ if(frame%70===30)arts.push({x:W+30,y:GY-70-Math.random()*170,r:15,t:Math.random()*6});
+}
+function sky(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#311b92');g.addColorStop(.55,'#ad1457');g.addColorStop(.8,'#ff8f00');g.addColorStop(1,'#4e342e');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#ffe082';x.beginPath();x.arc(390,110,42,0,7);x.fill();
+ x.fillStyle='#ffffffcc';for(let i=0;i<40;i++){x.fillRect((i*97)%W,(i*53)%220,2,2)}}
+function candi(off,col,base,s){x.fillStyle=col;for(let i=-1;i<4;i++){let bx=((i*190-off)%760+760)%760-140;
+ x.beginPath();x.moveTo(bx,base);x.lineTo(bx+55*s,base-150*s);x.lineTo(bx+70*s,base-150*s);x.lineTo(bx+78*s,base-195*s);x.lineTo(bx+86*s,base-150*s);x.lineTo(bx+101*s,base-150*s);x.lineTo(bx+156*s,base);x.closePath();x.fill();
+ x.fillRect(bx+62*s,base-70*s,32*s,70*s)}}
+function ground(){x.fillStyle='#3e2723';x.fillRect(0,GY,W,H-GY);x.fillStyle='#5d4037';x.fillRect(0,GY,W,10);
+ x.fillStyle='#8d6e63';for(let i=0;i<9;i++){let bx=((i*70-frame*speed)%630+630)%630-70;x.fillRect(bx,GY+26,44,8);x.fillRect(bx+18,GY+58,44,8)}}
+function hero(){let bob=p.jumps?0:Math.sin(p.run)*3;x.save();x.translate(p.x,p.y+bob);
+ x.strokeStyle='#263238';x.lineWidth=9;x.lineCap='round';
+ let sw=p.jumps?8:Math.sin(p.run)*13;
+ x.beginPath();x.moveTo(18,36);x.lineTo(18+sw,54);x.moveTo(18,36);x.lineTo(18-sw,54);x.stroke();
+ x.strokeStyle='#ff7043';x.beginPath();x.moveTo(18,16);x.lineTo(18-sw*.7,34);x.moveTo(18,16);x.lineTo(18+sw*.7,34);x.stroke();
+ x.fillStyle='#ff7043';x.fillRect(8,12,20,26);
+ x.fillStyle='#ffcc80';x.beginPath();x.arc(18,4,11,0,7);x.fill();
+ x.fillStyle='#212121';x.beginPath();x.arc(18,0,11,Math.PI,0);x.fill();x.fillRect(7,-2,22,5);
+ x.fillStyle='#ffd54f';x.fillRect(6,-8,24,6);
+ x.restore()}
+function draw(){sky();candi(frame*.6,'#4527a0aa',GY,.75);candi(frame*1.4,'#311b92dd',GY,1);ground();
+ for(const a of arts){let yy=a.y+Math.sin(frame*.08+a.t)*6;x.save();x.translate(a.x,yy);x.rotate(Math.sin(frame*.05+a.t)*.25);
+  x.fillStyle='#ffd54f';x.strokeStyle='#ff8f00';x.lineWidth=3;x.beginPath();x.arc(0,0,a.r,0,7);x.fill();x.stroke();
+  x.fillStyle='#6d4c00';x.font='bold 17px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🗡',0,1);x.restore()}
+ for(const o of obs){x.fillStyle='#78909c';x.beginPath();x.moveTo(o.x,GY);x.lineTo(o.x+6,GY-o.h);x.lineTo(o.x+o.w-8,GY-o.h-8);x.lineTo(o.x+o.w,GY);x.closePath();x.fill();
+  x.fillStyle='#546e7a';x.fillRect(o.x+8,GY-o.h+10,o.w-16,7)}
+ hero();
+ for(const q of parts){x.globalAlpha=q.l/26;x.fillStyle=q.col;x.fillRect(q.x,q.y,5,5)}x.globalAlpha=1}
+function step(){frame++;speed=5+Math.min(5,frame/900);spawn();
+ p.vy+=.8;p.y+=p.vy;if(p.y>=GY-p.h){p.y=GY-p.h;p.vy=0;p.jumps=0}p.run+=.32;
+ for(const o of obs)o.x-=speed;for(const a of arts)a.x-=speed;
+ for(const q of parts){q.x+=q.vx-speed*.4;q.y+=q.vy;q.vy+=.25;q.l--}
+ obs=obs.filter(o=>o.x+o.w>-10);arts=arts.filter(a=>a.x>-30);parts=parts.filter(q=>q.l>0);
+ for(const a of arts){if(Math.abs(a.x-(p.x+18))<38&&Math.abs(a.y-(p.y+26))<48){a.x=-99;score+=10;burst(a.x,a.y,14,'#ffd54f');upd()}}
+ score+=frame%30===0?1:0;if(frame%30===0)upd();
+ for(const o of obs){if(p.x+28>o.x+5&&p.x+8<o.x+o.w-5&&p.y+p.h>GY-o.h+8)return over()}
+}
+function over(){state='over';best=Math.max(best,score);localStorage.setItem('candiBest',best);upd();burst(p.x+18,p.y+26,26,'#ff5252');
+ document.getElementById('mt').textContent='💥 Kena Batu!';
+ document.getElementById('ms').innerHTML='Skor kamu <b>'+score+'</b> • Terbaik <b>'+best+'</b><br>Coba lagi, penjelajah!';
+ document.getElementById('btn').textContent='↻ MAIN LAGI';
+ document.getElementById('msg').style.display='flex'}
+function loop(){if(state==='play')step();draw();requestAnimationFrame(loop)}
+document.getElementById('btn').onclick=e=>{e.stopPropagation();reset();state='play';document.getElementById('msg').style.display='none'};
+cv.addEventListener('pointerdown',jump);
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(state!=='play')document.getElementById('btn').click();else jump()}});
+reset();loop();
+</script>
+<script>/*AYU-AUDIO*/
+(function(){
+var CFG={"music": true, "button": true, "clickSfx": "click", "tempo": 300, "noteDur": 0.42, "wave": "square", "vol": 0.016, "notes": [523, 659, 784, 659, 880, 784, 659, 587, 523, 659, 784, 1047, 880, 784, 659, 587], "bass": [262, 220, 196, 262], "idSfx": {"btn": "win"}, "scoreEl": "score", "hooks": {"jump": ["jump", 120], "over": ["over", 0]}};
+var AC=null,muted=false,started=false,step=0,lastPlay={};
+function isMuted(){return muted}
+function ctx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+ if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type,v,delay,slide){if(!started||isMuted()||!ctx())return;
+ var t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||0.05,t+0.02);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05)}
+function arp(fs,d,type,v,gap){fs.forEach(function(f,i){tone(f,d,type,v,i*(gap||0.09))})}
+var SFX={
+ click:function(){tone(660,0.08,'triangle',0.035)},
+ coin:function(){arp([988,1319],0.12,'square',0.022,0.06)},
+ win:function(){arp([523,659,784,1047],0.28,'triangle',0.05,0.11)},
+ hit:function(){tone(180,0.12,'sawtooth',0.028,0,70)},
+ jump:function(){tone(320,0.16,'sine',0.05,0,720)},
+ heart:function(){arp([880,1175],0.16,'sine',0.045,0.07)},
+ gacha:function(){arp([659,784,988,1319,1568],0.3,'triangle',0.05,0.09)},
+ levelup:function(){arp([440,554,659,880],0.24,'triangle',0.05,0.08)},
+ over:function(){arp([392,330,262],0.32,'triangle',0.05,0.16)},
+ fire:function(){tone(140,0.3,'sawtooth',0.03,0,60)}
+};
+function play(name,throttle){if(!SFX[name])return;var now=Date.now();
+ if(throttle&&lastPlay[name]&&now-lastPlay[name]<throttle)return;lastPlay[name]=now;SFX[name]()}
+window.__ayuSfx=play;
+function musicTick(){if(started&&CFG.music&&!isMuted()){
+  var n=CFG.notes[step%CFG.notes.length];
+  if(n)tone(n,CFG.noteDur,CFG.wave,CFG.vol);
+  if(CFG.bass&&step%4===0){var b=CFG.bass[Math.floor(step/4)%CFG.bass.length];if(b)tone(b,CFG.noteDur*2.2,'sine',CFG.vol*0.9)}
+ }
+ step++;setTimeout(musicTick,CFG.tempo)}
+function start(){if(started){ctx();return}started=true;ctx();
+ 
+ if(CFG.music)setTimeout(musicTick,60)}
+['pointerdown','keydown','touchstart'].forEach(function(ev){
+ addEventListener(ev,function(e){if(e.target&&e.target.id==='ayuMuteBtn')return;start()},{capture:true,passive:true})});
+if(CFG.button){var btn=document.createElement('button');btn.id='ayuMuteBtn';btn.textContent='🔊';
+ btn.setAttribute('aria-label','Suara');
+ btn.style.cssText='position:fixed;top:10px;right:10px;z-index:99999;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:rgba(20,16,40,.72);color:#fff;font-size:20px;cursor:pointer;touch-action:manipulation';
+ btn.onclick=function(e){e.stopPropagation();muted=!muted;btn.textContent=muted?'🔇':'🔊';
+  if(!muted){start();play('click')}};
+ document.body.appendChild(btn)}
+document.addEventListener('click',function(e){
+ if(!started||isMuted())return;
+ var t=e.target;
+ if(CFG.idSfx&&t.id&&CFG.idSfx[t.id]){play(CFG.idSfx[t.id]);return}
+ var el=t.closest?t.closest('button,a,.choiceBtn,.navBtn'):null;
+ if(el&&el.id!=='ayuMuteBtn'&&el.id!=='muteBtn'){
+   var txt=(el.textContent||'');
+   if(/💗|💖|💘|❤/.test(txt))play('heart');
+   else if(CFG.clickSfx)play(CFG.clickSfx);
+ }},true);
+if(CFG.hooks)Object.keys(CFG.hooks).forEach(function(name){
+ try{var orig=window[name];if(typeof orig!=='function')return;
+  window[name]=function(){var r=orig.apply(this,arguments);
+   var h=CFG.hooks[name];play(h[0],h[1]||0);return r}}catch(e){}});
+if(CFG.scoreEl){var el=document.getElementById(CFG.scoreEl);
+ if(el){var prev=parseInt((el.textContent||'').replace(/\D/g,''))||0;
+  new MutationObserver(function(){var v=parseInt((el.textContent||'').replace(/\D/g,''))||0;
+   if(v-prev>=10)play('coin');prev=v}).observe(el,{childList:true,characterData:true,subtree:true})}}
+})();
+</script>
+</body></html>

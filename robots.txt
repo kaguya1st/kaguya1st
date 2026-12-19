@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kaguya1st.github.io/kaguya1st/sitemap.xml
