@@ -196,12 +196,12 @@ dialog{background:#241708;color:#f7ecd7;border:1px solid #7a5a2b;border-radius:1
 </div></section>
 
 <section id="sosial" class="reveal"><h2>Ikuti Kami</h2>
-<p class="sub">Video baru tiap hari di semua platform. YouTube live, platform lain terakhir dicek 19 Desember 2026.</p>
+<p class="sub">Video baru tiap hari di semua platform. YouTube live, platform lain terakhir dicek 20 Desember 2026.</p>
 <div class="grid social">
-<a class="card" href="https://www.youtube.com/@BahrulChannel" target="_blank" rel="noopener"><div class="ico">▶️</div><h3>YouTube @BahrulChannel</h3><span class="count" id="ytCount">2,88 rb<small>subscriber • 🔴 LIVE • dicek 19 Des 2026</small></span></a>
-<a class="card" href="https://www.tiktok.com/@arul1st" target="_blank" rel="noopener"><div class="ico">🎵</div><h3>TikTok @arul1st</h3><span class="count">3.979<small>followers • terakhir dicek 19 Des 2026</small></span></a>
-<a class="card" href="https://www.instagram.com/bahrul1st" target="_blank" rel="noopener"><div class="ico">📸</div><h3>Instagram @bahrul1st</h3><span class="count">1.453<small>followers • terakhir dicek 19 Des 2026</small></span></a>
-<a class="card" href="https://www.facebook.com/kaguya1996" target="_blank" rel="noopener"><div class="ico">👍</div><h3>Facebook Kaguya</h3><span class="count">6.255<small>followers • terakhir dicek 19 Des 2026</small></span></a>
+<a class="card" href="https://www.youtube.com/@BahrulChannel" target="_blank" rel="noopener"><div class="ico">▶️</div><h3>YouTube @BahrulChannel</h3><span class="count" id="ytCount">2,88 rb<small>subscriber • 🔴 LIVE • dicek 20 Des 2026</small></span></a>
+<a class="card" href="https://www.tiktok.com/@arul1st" target="_blank" rel="noopener"><div class="ico">🎵</div><h3>TikTok @arul1st</h3><span class="count">4.269<small>followers • terakhir dicek 20 Des 2026</small></span></a>
+<a class="card" href="https://www.instagram.com/bahrul1st" target="_blank" rel="noopener"><div class="ico">📸</div><h3>Instagram @bahrul1st</h3><span class="count">1.453<small>followers • terakhir dicek 20 Des 2026</small></span></a>
+<a class="card" href="https://www.facebook.com/kaguya1996" target="_blank" rel="noopener"><div class="ico">👍</div><h3>Facebook Kaguya</h3><span class="count">6.254<small>followers • terakhir dicek 20 Des 2026</small></span></a>
 <a class="card" href="https://github.com/kaguya1st" target="_blank" rel="noopener"><div class="ico">🐙</div><h3>GitHub Kaguya1st</h3><span class="count">Kode &amp; proyek<small>github.com/kaguya1st</small></span></a>
 </div></section>
 
@@ -226,7 +226,7 @@ dialog{background:#241708;color:#f7ecd7;border:1px solid #7a5a2b;border-radius:1
 <p class="sub" id="quizsub">Satu soal tiap minggu. Berani coba?</p><div id="quizbox"></div></section>
 
 <section id="statistik" class="reveal"><h2>Statistik Channel Terbuka</h2>
-<p class="sub">Angka follower tiap platform, terakhir dicek 19 Desember 2026. YouTube live di kartu Sosial.</p>
+<p class="sub">Angka follower tiap platform, terakhir dicek 20 Desember 2026. YouTube live di kartu Sosial.</p>
 <canvas id="statChart" width="900" height="340" style="width:100%;height:auto"></canvas></section>
 
 <section id="galeri" class="reveal"><h2>Galeri Thumbnail</h2>
@@ -426,7 +426,7 @@ var wk=Math.floor(Date.now()/(7*864e5)),quiz=QUIZ[wk%QUIZ.length],qb=document.ge
 qb.innerHTML='<h3>'+quiz.q+'</h3>'+quiz.o.map(function(o,i){return '<button class="qopt" type="button" data-i="'+i+'">'+o+'</button>'}).join('')+'<p class="sub" id="quizres"></p>';
 qb.querySelectorAll('.qopt').forEach(function(b){b.onclick=function(){document.getElementById('quizres').textContent=(+b.dataset.i===quiz.a)?'✅ Benar! Kamu penjelajah sejarah sejati.':'❌ Belum tepat. Jawabannya: '+quiz.o[quiz.a];};});
 /* statistik terbuka */
-var c=document.getElementById('statChart');if(c){var x=c.getContext('2d'),data=[['YouTube',2880],['TikTok',3979],['Instagram',1453],['Facebook',6255]],mx=6500;
+var c=document.getElementById('statChart');if(c){var x=c.getContext('2d'),data=[['YouTube',2880],['TikTok',4269],['Instagram',1453],['Facebook',6254]],mx=6500;
 x.fillStyle='#ffd54f';x.font='bold 26px system-ui';
 data.forEach(function(d,i){var y=40+i*75,w=(d[1]/mx)*560;x.fillStyle='#f7ecd7';x.fillText(d[0],10,y+28);x.fillStyle='#ff8f00';x.fillRect(190,y,w,36);x.fillStyle='#ffd54f';x.fillText(d[1].toLocaleString('id-ID'),200+w,y+28);});}
 /* request + saran */
