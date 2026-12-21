@@ -130,6 +130,16 @@ footer{text-align:center;color:#e8d5ae;max-width:1000px;width:calc(100% - 32px);
 .visitor{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:9px 16px;border-radius:999px;background:rgba(28,18,8,.55);border:1px solid rgba(255,213,79,.55);backdrop-filter:blur(6px);font-weight:800;font-size:15px;color:#fff6e0;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 .social .card .count{display:block;margin-top:8px;font-size:22px;font-weight:900;color:#ffd54f}
 .social .card .count small{display:block;font-size:12px;font-weight:700;color:#d8c49a;margin-top:2px}
+
+/* pengecek IP pojok atas */
+.ipbox{position:fixed;top:62px;right:14px;z-index:11;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,213,79,.6);background:rgba(28,18,8,.62);color:#fff6e0;font-size:12px;font-weight:800;backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.35);max-width:min(78vw,340px)}
+.ipbox .ipflag{display:inline-flex;align-items:center;font-size:15px;line-height:1}
+.ipbox .ipflag img{width:21px;height:15px;object-fit:cover;border-radius:3px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.ipbox .iptext{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2px;white-space:nowrap}
+.ipbox .iploc{color:#ffd54f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.light .ipbox{background:rgba(255,250,238,.88);color:#2a1c0a}
+body.light .ipbox .iploc{color:#8a5a00}
+@media(max-width:640px){.ipbox{top:56px;right:10px;padding:6px 10px;font-size:11px}.ipbox .iploc{display:none}}
 </style><meta name="google-site-verification" content="-_f68Fib1Cg9kxNl6ZVfEMklE5Su2PZUceP9JwnDevY" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -153,6 +163,8 @@ dialog{background:#241708;color:#f7ecd7;border:1px solid #7a5a2b;border-radius:1
 </style></head><body>
 <nav><div class="logo">Bahrul<span>1st</span></div>
 <div class="links"><a href="#video" data-tablink="video">Video</a><a href="#game" data-tablink="game">Game</a><a href="#sosial" data-tablink="sosial">Sosial</a><button class="toolbtn" id="themeBtn" type="button">☀️ Terang</button><button class="toolbtn" id="langBtn" type="button">EN</button></div></nav>
+<div class="ipbox" id="ipBox" title="Mengecek IP publik kamu…"><span class="ipflag" id="ipFlag">🌐</span><span class="iptext" id="ipText">IP …</span><span class="iploc" id="ipLoc"></span></div>
+
 
 <header class="hero"><div class="hero-blur"></div><div class="hero-photo"></div><div class="hero-in">
 <span class="badge">🏛️ KAGUYA • SEJARAH • SETIAP HARI</span>
@@ -457,4 +469,47 @@ if(location.search.indexOf('lang=en')>-1)document.getElementById('langBtn').clic
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 
-</script></body></html>
+</script><script>
+/* pengecek IP + negara (gratis, tanpa key, tidak memblokir halaman) */
+(function(){
+ var box=document.getElementById('ipBox'),flagEl=document.getElementById('ipFlag'),
+     ipEl=document.getElementById('ipText'),locEl=document.getElementById('ipLoc');
+ if(!box)return;
+ function emojiFlag(cc){if(!cc||cc.length!==2)return '🌐';
+  return String.fromCodePoint.apply(null,cc.toUpperCase().split('').map(function(c){return 127397+c.charCodeAt(0);}));}
+ function show(ip,cc,country,city){
+  ipEl.textContent=ip||'IP tidak terdeteksi';
+  var loc=[city,country].filter(Boolean).join(', ');
+  locEl.textContent=loc;
+  box.title='IP publik kamu: '+(ip||'-')+(loc?' • '+loc:'');
+  if(cc&&cc.length===2){
+   var img=document.createElement('img');
+   img.alt='Bendera '+(country||cc.toUpperCase());img.loading='lazy';img.width=21;img.height=15;
+   img.onerror=function(){flagEl.textContent=emojiFlag(cc);};
+   img.src='https://flagcdn.com/w40/'+cc.toLowerCase()+'.png';
+   flagEl.textContent='';flagEl.appendChild(img);
+  }else flagEl.textContent='🌐';
+ }
+ function get(url,ms){
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var t=ctl?setTimeout(function(){ctl.abort();},ms):null;
+  return fetch(url,ctl?{signal:ctl.signal}:undefined).then(function(r){
+   if(t)clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();});
+ }
+ get('https://ipwho.is/',4000).then(function(d){
+  if(!d||d.success===false||!d.ip)throw new Error('ipwho');
+  show(d.ip,d.country_code,d.country,d.city);
+ }).catch(function(){
+  return get('https://ipapi.co/json/',4000).then(function(d){
+   if(!d||!d.ip)throw new Error('ipapi');
+   show(d.ip,d.country_code,d.country_name,d.city);
+  });
+ }).catch(function(){
+  return get('https://api.ipify.org?format=json',4000).then(function(d){
+   if(!d||!d.ip)throw new Error('ipify');
+   show(d.ip,null,null,null);
+  });
+ }).catch(function(){show(null,null,null,null);});
+})();
+</script>
+</body></html>
