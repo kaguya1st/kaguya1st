@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Game Drag Race Motor — Bahrul1st</title>
+<meta name="description" content="Game drag race motor gratis: 23 motor, fitur NOS, drag 201 meter. Main langsung di HP.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#070b1a;color:#fff}
+header{padding:14px;text-align:center;background:linear-gradient(90deg,#101a3d,#3a0d2e)}
+h1{margin:0;font-size:26px} .sub{opacity:.85;font-size:13px;margin-top:4px}
+main{max-width:980px;margin:auto;padding:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button,select,input{font:inherit;border-radius:10px;border:1px solid #445;background:#16204a;color:#fff;padding:10px 12px}
+button:active{transform:scale(.97)} .on{background:#e63946;border-color:#ffb3ba}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#121b3d;border:2px solid #26336e;border-radius:14px;padding:10px;cursor:pointer}
+.card.sel{border-color:#ffd54f;background:#1d2a5e}
+.card b{display:block;font-size:15px}.brand{color:#8ecbff;font-size:12px}.stat{font-size:12px;opacity:.9;margin-top:5px;line-height:1.5}
+.bar{height:6px;background:#26336e;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#00c2ff,#ffd54f,#ff5722)}
+.panel{background:#0d1533;border:1px solid #26336e;border-radius:16px;padding:12px;margin:12px 0}
+#track{position:relative;height:210px;border-radius:14px;overflow:hidden;background:linear-gradient(#05081a 0 38%,#13204d 38% 45%,#222 45%)}
+.lane{position:absolute;left:0;right:0;height:52px;border-top:2px dashed #fff8}
+#lane1{top:96px}#lane2{top:152px}
+.bike{position:absolute;left:8px;font-size:40px;transition:none;filter:drop-shadow(0 4px 4px #000)}
+#bike1{top:96px}#bike2{top:152px}
+.tag{position:absolute;left:8px;font-size:11px;background:#000a;padding:2px 7px;border-radius:8px}
+#tag1{top:88px}#tag2{top:144px}
+.finish{position:absolute;right:26px;top:88px;bottom:0;width:12px;background:repeating-conic-gradient(#fff 0 25%,#000 0 50%) 0 0/12px 12px}
+#lights{display:flex;gap:8px;justify-content:center;margin:10px}
+.light{width:34px;height:34px;border-radius:50%;background:#333;border:3px solid #555}
+.light.red{background:#ff1744;box-shadow:0 0 18px #ff1744}.light.green{background:#00e676;box-shadow:0 0 22px #00e676}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.big{padding:20px 8px;font-size:20px;font-weight:800;border-radius:16px;touch-action:none;user-select:none}
+#gas{background:#c62828}#shift{background:#1565c0}#nos{background:linear-gradient(135deg,#ff6d00,#2979ff)}
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.dash div{background:#121b3d;border-radius:12px;padding:8px}.dash b{font-size:20px;display:block}
+#rpmwrap{height:16px;background:#26336e;border-radius:8px;overflow:hidden;position:relative;margin:8px 0}
+#rpm{height:100%;width:0;background:linear-gradient(90deg,#00e676 55%,#ffd54f 55% 78%,#ff1744 78%)}
+#zone{position:absolute;left:68%;width:14%;top:0;bottom:0;border:2px solid #00e676;border-radius:6px}
+#nosbar{height:12px;background:#26336e;border-radius:8px;overflow:hidden}#nosfill{height:100%;width:100%;background:linear-gradient(90deg,#2979ff,#ff6d00)}
+.flame{position:absolute;font-size:26px;pointer-events:none}
+#result{font-size:18px;text-align:center;min-height:28px;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+a{color:#8ecbff} footer{text-align:center;opacity:.7;padding:18px;font-size:13px}
+</style></head><body>
+<header><h1>🏍️ Game Drag Race Motor</h1><div class="sub">23 motor • drag 201 meter • fitur NOS • gratis, langsung main</div></header>
+<main>
+<div class="panel"><b>1. Pilih motormu</b>
+<div class="filters" id="filters"></div>
+<input id="search" placeholder="Cari motor…" style="width:100%;margin-bottom:10px">
+<div class="grid" id="garage"></div></div>
+
+<div class="panel"><b>2. Lawan &amp; kesulitan</b>
+<div class="row" style="margin-top:8px">
+<select id="opponent"><option value="random">Lawan acak sekelas</option></select>
+<select id="diff"><option value="0.88">Mudah</option><option value="1" selected>Sedang</option><option value="1.1">Sulit</option></select>
+<button id="start" style="background:#2e7d32;font-weight:800">🏁 BALAP!</button></div>
+<div id="record" class="sub" style="margin-top:8px"></div></div>
+
+<div class="panel">
+<div id="track"><div class="lane" id="lane1"></div><div class="lane" id="lane2"></div><div class="finish"></div>
+<div class="tag" id="tag1">Kamu</div><div class="tag" id="tag2">Lawan</div>
+<div class="bike" id="bike1">🏍️</div><div class="bike" id="bike2">🏍️</div></div>
+<div id="lights"><div class="light"></div><div class="light"></div><div class="light"></div><div class="light" id="green"></div></div>
+<div class="dash"><div>RPM<b id="dRpm">0</b></div><div>Kecepatan<b id="dSpeed">0</b>km/j</div><div>Gigi<b id="dGear">1</b></div><div>Jarak<b id="dDist">0</b>m</div></div>
+<div id="rpmwrap"><div id="rpm"></div><div id="zone"></div></div>
+<div class="sub">Tangki NOS</div><div id="nosbar"><div id="nosfill"></div></div>
+<div class="controls"><button class="big" id="gas">GAS</button><button class="big" id="shift">SHIFT</button><button class="big" id="nos">NOS 🔥</button></div>
+<p class="sub">Tunggu lampu hijau, tahan GAS. SHIFT saat RPM di kotak hijau. Tahan NOS buat boost api. Start sebelum hijau = kalah.</p>
+<div id="result"></div>
+<div class="row"><button id="again">Balap Lagi</button><button id="change">Ganti Motor</button></div>
+</div>
+<p style="text-align:center"><a href="./">← Kembali ke Bahrul1st</a></p>
+</main><footer>© Bahrul1st Channel</footer>
+<script>
+const BIKES=[
+["Satria FU150","Suzuki","Bebek",135,82,70,"🟦"],["GSX-R150","Suzuki","Sport",147,88,76,"🟦"],
+["Ninja 150RR","Kawasaki","Sport",175,95,88,"🟩"],["Ninja 250","Kawasaki","Sport",190,98,92,"🟩"],["KLX 150","Kawasaki","Trail",115,70,58,"🟩"],
+["MX King 150","Yamaha","Bebek",137,84,72,"🟦"],["Aerox 155","Yamaha","Matic",125,80,68,"⬛"],["NMAX 155","Yamaha","Matic",122,76,64,"⬛"],["R15","Yamaha","Sport",150,90,80,"🟦"],["F1ZR","Yamaha","Bebek",130,86,78,"🟥"],["RX-King","Yamaha","Sport",165,94,90,"⬛"],
+["Sonic 150R","Honda","Bebek",138,85,73,"🟥"],["Vario 160","Honda","Matic",128,81,67,"🟥"],["PCX 160","Honda","Matic",124,77,63,"⬜"],["Beat","Honda","Matic",105,66,50,"🟥"],["CBR150R","Honda","Sport",152,91,81,"🟥"],["CRF150L","Honda","Trail",112,69,56,"🟥"],
+["Vespa Sprint","Vespa","Matic",118,72,60,"🟨"],["Raider R150","Suzuki","Bebek",140,87,75,"🟨"],["W175","Kawasaki","Sport",120,68,55,"⬛"],["XMAX 250","Yamaha","Matic",145,84,74,"⬛"],["ADV 160","Honda","Matic",126,78,65,"🟫"],["Address","Suzuki","Matic",100,60,45,"🟪"]
+].map(a=>({name:a[0],brand:a[1],cat:a[2],top:a[3],acc:a[4],nos:a[5],ico:a[6]}));
+let sel=0,filter="Semua",state="idle",gas=false,nosOn=false,raf=null,last=0,greenAt=0,reaction=0,perfect=0;
+let me,foe,foeBike;
+const $=id=>document.getElementById(id);
+const rec=JSON.parse(localStorage.getItem("dragrace-record")||'{"w":0,"l":0,"best":null}');
+function showRec(){$("record").textContent=`Rekor: menang ${rec.w} • kalah ${rec.l}`+(rec.best?` • waktu terbaik ${rec.best.toFixed(2)} dtk`:"")}
+function renderFilters(){["Semua","Bebek","Matic","Sport","Trail"].forEach(f=>{const b=document.createElement("button");b.textContent=f;if(f===filter)b.className="on";b.onclick=()=>{filter=f;renderFilters();renderGarage()};$("filters").appendChild(b)});$("filters").innerHTML="";["Semua","Bebek","Matic","Sport","Trail"].forEach(f=>{const b=document.createElement("button");b.textContent=f;if(f===filter)b.className="on";b.onclick=()=>{filter=f;renderFilters();renderGarage()};$("filters").appendChild(b)})}
+function renderGarage(){const q=$("search").value.toLowerCase();$("garage").innerHTML="";BIKES.forEach((b,i)=>{if(filter!=="Semua"&&b.cat!==filter)return;if(q&&!(b.brand+" "+b.name).toLowerCase().includes(q))return;const d=document.createElement("div");d.className="card"+(i===sel?" sel":"");d.innerHTML=`<span class="brand">${b.brand} • ${b.cat}</span><b>${b.ico} ${b.name}</b><div class="stat">Top ${b.top} km/j • Aksel ${b.acc} • NOS ${b.nos}</div><div class="bar"><i style="width:${b.acc}%"></i></div>`;d.onclick=()=>{sel=i;renderGarage();reset()};$("garage").appendChild(d)})}
+BIKES.forEach((b,i)=>{const o=document.createElement("option");o.value=i;o.textContent="Lawan: "+b.brand+" "+b.name;$("opponent").appendChild(o)});
+function newRider(b){return{bike:b,dist:0,speed:0,gear:1,rpm:1200,nos:100,time:0,finished:false}}
+function reset(){me=newRider(BIKES[sel]);foeBike=BIKES[sel];foe=newRider(foeBike);state="idle";perfect=0;draw();$("result").textContent="";document.querySelectorAll(".light").forEach(l=>l.className="light")}
+function pos(r){const w=$("track").clientWidth-90;return 8+Math.min(1,r.dist/201)*w}
+function draw(){$("bike1").style.left=pos(me)+"px";$("bike2").style.left=pos(foe)+"px";$("tag1").textContent="Kamu: "+me.bike.name;$("tag2").textContent="Lawan: "+foe.bike.name;$("dRpm").textContent=Math.round(me.rpm);$("dSpeed").textContent=Math.round(me.speed);$("dGear").textContent=me.gear;$("dDist").textContent=Math.round(me.dist);$("rpm").style.width=Math.min(100,me.rpm/130)+"%";$("nosfill").style.width=me.nos+"%"}
+function start(){cancelAnimationFrame(raf);const ov=$("opponent").value;let fi;if(ov==="random"){const pool=BIKES.map((b,i)=>i).filter(i=>Math.abs(BIKES[i].acc-BIKES[sel].acc)<=12);fi=pool[Math.floor(Math.random()*pool.length)]}else fi=+ov;me=newRider(BIKES[sel]);foe=newRider(BIKES[fi]);perfect=0;state="lights";$("result").textContent="Siap… tunggu hijau!";document.querySelectorAll(".light").forEach(l=>l.className="light");draw();let n=0;const iv=setInterval(()=>{if(n<3){document.querySelectorAll(".light")[n].classList.add("red");n++}else{clearInterval(iv);document.querySelectorAll(".light").forEach(l=>l.className="light");$("green").classList.add("green");state="race";greenAt=performance.now();last=performance.now();raf=requestAnimationFrame(loop)}},650+Math.random()*350)}
+function step(r,dt,isMe){const diff=isMe?1:+$("diff").value;const gMax=r.bike.top*(0.45+0.11*r.gear);const boosting=isMe&&nosOn&&r.nos>0;if(boosting)r.nos=Math.max(0,r.nos-dt*38);const power=(r.bike.acc/100)*(isMe?(gas?1:0.15):0.96)*diff*(boosting?1+r.bike.nos/130:1);r.speed+=power*dt*38*(1-r.speed/(r.bike.top*1.08));if(!isMe||gas)r.rpm=Math.min(13000,2500+(r.speed/Math.max(20,gMax))*10000);else r.rpm=Math.max(1200,r.rpm-dt*5000);if(!isMe&&r.rpm>10800&&r.gear<6){r.gear++;r.rpm=6500}r.dist+=r.speed/3.6*dt;r.time+=dt;if(r.dist>=201&&!r.finished){r.finished=true}}
+function loop(t){if(state!=="race")return;const dt=Math.min(0.05,(t-last)/1000);last=t;if(gas&&!reaction)reaction=(t-greenAt)/1000;step(me,dt,true);step(foe,dt,false);if(nosOn&&me.nos>0&&gas)flame();draw();if(me.finished||foe.finished)return finish();raf=requestAnimationFrame(loop)}
+function flame(){const f=document.createElement("div");f.className="flame";f.textContent=Math.random()<.5?"🔥":"💙";f.style.left=(pos(me)-24)+"px";f.style.top="100px";$("track").appendChild(f);setTimeout(()=>f.remove(),260)}
+function finish(){state="done";const win=me.finished&&(!foe.finished||me.time<=foe.time);if(win){rec.w++;if(!rec.best||me.time<rec.best)rec.best=me.time}else rec.l++;localStorage.setItem("dragrace-record",JSON.stringify(rec));showRec();$("result").innerHTML=(win?"🏆 MENANG!":"💨 KALAH")+"<br><span style='font-size:14px'>Waktu "+me.time.toFixed(2)+" dtk • reaksi "+(reaction?reaction.toFixed(2):"-")+" dtk • top "+Math.round(me.speed)+" km/j • shift sempurna "+perfect+"</span>"}
+function pressGas(on){if(on&&state==="lights"){state="done";rec.l++;localStorage.setItem("dragrace-record",JSON.stringify(rec));showRec();$("result").textContent="🚦 Start terlalu cepat! Kalah."}gas=on}
+function bind(id,down,up){const e=$(id);e.addEventListener("pointerdown",ev=>{ev.preventDefault();down()});["pointerup","pointerleave","pointercancel"].forEach(x=>e.addEventListener(x,()=>up&&up()))}
+bind("gas",()=>pressGas(true),()=>pressGas(false));
+bind("nos",()=>nosOn=true,()=>nosOn=false);
+bind("shift",()=>{if(state!=="race"||me.gear>=6)return;if(me.rpm>=8800&&me.rpm<=10700){perfect++;me.speed+=4;$("result").textContent="⚡ Shift sempurna!"}me.gear++;me.rpm=6500;draw()});
+$("start").onclick=start;$("again").onclick=start;$("change").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+$("search").oninput=renderGarage;
+addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();pressGas(true)}if(e.key==="n"||e.key==="N")nosOn=true;if(e.key==="s"||e.key==="S")$("shift").dispatchEvent(new Event("pointerdown"))});
+addEventListener("keyup",e=>{if(e.code==="Space")pressGas(false);if(e.key==="n"||e.key==="N")nosOn=false});
+renderFilters();renderGarage();reset();showRec();
+</script></body></html>
